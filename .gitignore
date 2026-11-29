@@ -1,0 +1,32 @@
+# Terraform working directory
+terraform-infra/.terraform/
+
+# Terraform state and backups
+terraform-infra/*.tfstate
+terraform-infra/*.tfstate.*
+terraform-infra/backups/
+
+# Variable files containing local values
+terraform-infra/*.tfvars
+!terraform-infra/terraform.tfvars.example
+
+# Crash logs and generated artifacts
+terraform-infra/crash.log
+terraform-infra/crash.*.log
+terraform-infra/plan.txt
+terraform-infra/*.tar.gz
+
+# Private keys and credentials
+*.pem
+*.key
+terraform-infra/scripts/creds.sh
+!terraform-infra/scripts/creds.sh.example
+
+# Local override files
+terraform-infra/override.tf
+terraform-infra/override.tf.json
+terraform-infra/*_override.tf
+terraform-infra/*_override.tf.json
+
+# OS files
+.DS_Store

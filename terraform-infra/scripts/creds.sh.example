@@ -1,0 +1,35 @@
+#!/bin/bash
+
+# Copy this file to creds.sh and fill in the values.
+# creds.sh is gitignored and must stay on this machine only.
+
+# ==========================================
+# AWS credentials
+# ==========================================
+
+export AWS_ACCESS_KEY_ID=""
+export AWS_SECRET_ACCESS_KEY=""
+export AWS_DEFAULT_REGION="us-east-1"
+
+# verify the credentials: "aws sts get-caller-identity"
+# check resource group name:
+
+# ==========================================
+# Azure credentials
+# ==========================================
+
+export ARM_CLIENT_ID=""
+export ARM_CLIENT_SECRET=""
+export ARM_TENANT_ID=""
+
+# verify the credentials & get the subscription ID: run "azure-login.sh"
+# check resource group name: "az group list --query "[].{Name:name, Location:location}" -o table"
+
+# ==========================================
+# GCP credentials
+# ==========================================
+
+export GCP_PROJECT_ID="" # same as the project id
+export TF_VAR_gcp_project_id="$GCP_PROJECT_ID"
+
+# use this for terraform to access GCP creds: "gcloud auth application-default login"
