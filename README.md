@@ -8,7 +8,7 @@ The project explores how Kubernetes can manage workloads across multiple cloud p
 
 ## Video Demo
 
-**Watch the project walkthrough:** [WATCH THE DEMO HERE](https://drive.google.com/file/d/1AZgC5NqKN2QsPLE8SFNumcF1WSZ4SQNm/preview)
+<iframe width="640" height="360" src="https://www.youtube.com/embed/v0cfHvBvWrc?si=m_F38hR_QCJi0Qmr" title="Demo" frameborder="0" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
 
 The video covers the architecture, cluster setup, cross-cloud application deployment, workload placement, and worker failure-recovery demonstration.
 
