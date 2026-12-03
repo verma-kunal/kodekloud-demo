@@ -1,0 +1,100 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: multi-cloud-demo
+spec:
+  replicas: 7
+  selector:
+    matchLabels:
+      app: multi-cloud-demo
+  template:
+    metadata:
+      labels:
+        app: multi-cloud-demo
+    spec:
+      nodeSelector:
+        app-placement: "active" # the node selector to use for the deployment
+       
+       # Evict pods sooner when their node becomes unavailable (override the default 300-second toleration)
+      tolerations:
+        - key: "node.kubernetes.io/not-ready"
+          operator: "Exists"
+          effect: "NoExecute"
+          tolerationSeconds: 30 # the time to wait before evicting the pod
+
+        - key: "node.kubernetes.io/unreachable"
+          operator: "Exists"
+          effect: "NoExecute"
+          tolerationSeconds: 30 # the time to wait before evicting the pod
+      
+      topologySpreadConstraints:
+        - maxSkew: 1 # max number of pods that can be scheduled to a node
+          topologyKey: cloud # the key to use for the topology spread constraint
+          whenUnsatisfiable: ScheduleAnyway # what to do if the constraint is not satisfied
+          labelSelector: # the labels to use for the topology spread constraint
+            matchLabels:
+              app: multi-cloud-demo # the labels to use for the topology spread constraint
+
+      containers:
+        - name: multi-cloud-demo
+          image: vkunal/multi-cloud-demo:1.1
+          imagePullPolicy: Always
+
+          ports:
+            - name: http
+              containerPort: 3000
+              protocol: TCP
+
+          env:
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 5
+
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: multi-cloud-demo
+spec:
+  type: ClusterIP
+  selector:
+    app: multi-cloud-demo
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      protocol: TCP

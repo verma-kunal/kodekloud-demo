@@ -13,6 +13,7 @@ terraform {
       version = "~> 7.0"
     }
   }
+  backend "local" {}
 }
 
 # Configure the AWS Provider

@@ -25,12 +25,12 @@ data "aws_subnets" "default" {
 
 # Create the worker security group
 resource "aws_security_group" "worker" {
-  name        = "aws-worker-sg"
+  name        = "aws-worker-sg-${var.run_id}"
   description = "Security group for the multi-cloud K3s AWS worker"
   vpc_id      = data.aws_vpc.default.id
 
   tags = {
-    Name = "aws-worker-sg"
+    Name = "aws-worker-sg-${var.run_id}"
   }
 }
 
@@ -42,6 +42,17 @@ resource "aws_vpc_security_group_ingress_rule" "ssh" {
   cidr_ipv4   = var.allowed_ssh_cidr
   from_port   = 22
   to_port     = 22
+  ip_protocol = "tcp"
+}
+
+# Allow K3s API server to communicate with the AWS kubelet
+resource "aws_vpc_security_group_ingress_rule" "kubelet" {
+  security_group_id = aws_security_group.worker.id
+
+  description = "Kubelet API access from KodeBox control plane"
+  cidr_ipv4   = "${var.kodebox_public_ip}/32"
+  from_port   = 10250
+  to_port     = 10250
   ip_protocol = "tcp"
 }
 
@@ -91,11 +102,11 @@ resource "aws_vpc_security_group_egress_rule" "all" {
 
 # Create the SSH key pair
 resource "aws_key_pair" "worker" {
-  key_name   = "aws-worker-key"
+  key_name   = "aws-worker-key-${var.run_id}"
   public_key = file(pathexpand(var.ssh_public_key_path))
 
   tags = {
-    Name = "aws-worker-key"
+    Name = "aws-worker-key-${var.run_id}"
   }
 }
 
@@ -112,7 +123,7 @@ resource "aws_instance" "worker" {
   ]
 
   tags = {
-    Name  = "aws-worker"
+    Name  = "aws-worker-${var.run_id}"
     Cloud = "aws"
     Role  = "k3s-worker"
   }

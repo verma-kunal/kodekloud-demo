@@ -31,13 +31,13 @@ data "azurerm_resource_group" "main" {
 # Create the Azure virtual network for the worker.
 
 resource "azurerm_virtual_network" "worker" {
-  name                = "k3s-azure-vnet"
+  name                = "k3s-azure-vnet-${var.run_id}"
   address_space       = ["10.20.0.0/16"]
   location            = data.azurerm_resource_group.main.location
   resource_group_name = data.azurerm_resource_group.main.name
 
   tags = {
-    Name  = "k3s-azure-vnet"
+    Name  = "k3s-azure-vnet-${var.run_id}"
     Cloud = "azure"
   }
 }
@@ -52,7 +52,7 @@ resource "azurerm_virtual_network" "worker" {
 # from this address range.
 
 resource "azurerm_subnet" "worker" {
-  name                 = "k3s-azure-subnet"
+  name                 = "k3s-azure-subnet-${var.run_id}"
   resource_group_name  = data.azurerm_resource_group.main.name
   virtual_network_name = azurerm_virtual_network.worker.name
   address_prefixes     = ["10.20.1.0/24"]
@@ -67,12 +67,12 @@ resource "azurerm_subnet" "worker" {
 # to the Azure worker subnet.
 
 resource "azurerm_network_security_group" "worker" {
-  name                = "k3s-azure-nsg"
+  name                = "k3s-azure-nsg-${var.run_id}"
   location            = data.azurerm_resource_group.main.location
   resource_group_name = data.azurerm_resource_group.main.name
 
   tags = {
-    Name  = "k3s-azure-nsg"
+    Name  = "k3s-azure-nsg-${var.run_id}"
     Cloud = "azure"
   }
 }
@@ -89,6 +89,21 @@ resource "azurerm_network_security_rule" "ssh" {
   source_port_range           = "*"
   destination_port_range      = "22"
   source_address_prefix       = var.allowed_ssh_cidr
+  destination_address_prefix  = "*"
+  resource_group_name         = data.azurerm_resource_group.main.name
+  network_security_group_name = azurerm_network_security_group.worker.name
+}
+
+# Allow K3s API server to communicate with the Azure kubelet
+resource "azurerm_network_security_rule" "kubelet" {
+  name                        = "allow-kubelet"
+  priority                    = 120
+  direction                   = "Inbound"
+  access                      = "Allow"
+  protocol                    = "Tcp"
+  source_port_range           = "*"
+  destination_port_range      = "10250"
+  source_address_prefix       = "${var.kodebox_public_ip}/32"
   destination_address_prefix  = "*"
   resource_group_name         = data.azurerm_resource_group.main.name
   network_security_group_name = azurerm_network_security_group.worker.name
@@ -145,7 +160,7 @@ resource "azurerm_subnet_network_security_group_association" "worker" {
 # lifetime of this resource.
 
 resource "azurerm_public_ip" "worker" {
-  name                = "k3s-azure-public-ip"
+  name                = "k3s-azure-public-ip-${var.run_id}"
   location            = data.azurerm_resource_group.main.location
   resource_group_name = data.azurerm_resource_group.main.name
 
@@ -153,7 +168,7 @@ resource "azurerm_public_ip" "worker" {
   sku               = "Standard"
 
   tags = {
-    Name  = "k3s-azure-public-ip"
+    Name  = "k3s-azure-public-ip-${var.run_id}"
     Cloud = "azure"
   }
 }
@@ -167,7 +182,7 @@ resource "azurerm_public_ip" "worker" {
 # Associate the previously created public IP.
 
 resource "azurerm_network_interface" "worker" {
-  name                = "k3s-azure-nic"
+  name                = "k3s-azure-nic-${var.run_id}"
   location            = data.azurerm_resource_group.main.location
   resource_group_name = data.azurerm_resource_group.main.name
 
@@ -179,7 +194,7 @@ resource "azurerm_network_interface" "worker" {
   }
 
   tags = {
-    Name  = "k3s-azure-nic"
+    Name  = "k3s-azure-nic-${var.run_id}"
     Cloud = "azure"
   }
 }
@@ -194,7 +209,7 @@ resource "azurerm_network_interface" "worker" {
 # Password authentication is disabled.
 
 resource "azurerm_linux_virtual_machine" "worker" {
-  name                = "azure-worker"
+  name                = "azure-worker-${var.run_id}"
   computer_name       = "azure-worker"
   location            = data.azurerm_resource_group.main.location
   resource_group_name = data.azurerm_resource_group.main.name
@@ -233,14 +248,14 @@ resource "azurerm_linux_virtual_machine" "worker" {
   # previously rejected Premium_LRS.
 
   os_disk {
-    name                 = "azure-worker-osdisk"
+    name                 = "azure-worker-osdisk-${var.run_id}"
     caching              = "ReadWrite"
     storage_account_type = "Standard_LRS"
     disk_size_gb         = 30
   }
 
   tags = {
-    Name  = "azure-worker"
+    Name  = "azure-worker-${var.run_id}"
     Cloud = "azure"
     Role  = "k3s-worker"
   }

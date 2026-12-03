@@ -1,3 +1,10 @@
+# global vars
+
+variable "run_id" {
+  description = "Unique ID for each infrastructure run"
+  type        = string
+}
+
 # Variables for the infrastructure in aws
 
 variable "aws_region" {

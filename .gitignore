@@ -1,32 +1,95 @@
+# ==========================================
+# Node.js application
+# ==========================================
+
+# Dependencies
+app/node_modules/
+
+# Build output
+app/dist/
+app/build/
+app/coverage/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+!.env.sample
+app/.env
+app/.env.*
+!app/.env.example
+!app/.env.sample
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+
+# ==========================================
+# Terraform
+# ==========================================
+
 # Terraform working directory
 terraform-infra/.terraform/
 
-# Terraform state and backups
+# Terraform state files
 terraform-infra/*.tfstate
 terraform-infra/*.tfstate.*
+terraform-infra/terraform-state-after-failed-apply.json
+
+# Local Terraform state directories and backups
+terraform-infra/.terraform-state/
 terraform-infra/backups/
 
-# Variable files containing local values
+# Local variable files
 terraform-infra/*.tfvars
-!terraform-infra/terraform.tfvars.example
+terraform-infra/*.tfvars.json
+!terraform-infra/*.tfvars.example
 
-# Crash logs and generated artifacts
+# Terraform plans and generated artifacts
+terraform-infra/plan.txt
+terraform-infra/*.plan
 terraform-infra/crash.log
 terraform-infra/crash.*.log
-terraform-infra/plan.txt
-terraform-infra/*.tar.gz
 
-# Private keys and credentials
-*.pem
-*.key
-terraform-infra/scripts/creds.sh
-!terraform-infra/scripts/creds.sh.example
-
-# Local override files
+# Terraform local overrides
 terraform-infra/override.tf
 terraform-infra/override.tf.json
 terraform-infra/*_override.tf
 terraform-infra/*_override.tf.json
 
-# OS files
+# Credentials
+terraform-infra/scripts/creds.sh
+
+
+# ==========================================
+# Credentials and private keys
+# ==========================================
+
+*.pem
+*.key
+*.p12
+*.pfx
+
+
+# ==========================================
+# Project-specific exclusions
+# ==========================================
+
+# Ignore everything in assets/files except issues and feedback
+/assets/files/*
+!/assets/files/issues.md
+!/assets/files/notes.md
+!/assets/files/final-testing.md
+
+
+# ==========================================
+# OS and editor files
+# ==========================================
+
 .DS_Store
+Thumbs.db
+.vscode/
+.idea/

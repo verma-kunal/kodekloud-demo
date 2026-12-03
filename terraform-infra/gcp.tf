@@ -8,7 +8,7 @@
 # over the network address ranges.
 
 resource "google_compute_network" "worker" {
-  name                    = "k3s-gcp-vpc"
+  name                    = "k3s-gcp-vpc-${var.run_id}"
   project                 = var.gcp_project_id
   auto_create_subnetworks = false
   description             = "VPC for the multi-cloud K3s GCP worker"
@@ -19,7 +19,7 @@ resource "google_compute_network" "worker" {
 # The 10.30.1.0/24 range is separate from our AWS and Azure networks.
 
 resource "google_compute_subnetwork" "worker" {
-  name          = "k3s-gcp-subnet"
+  name          = "k3s-gcp-subnet-${var.run_id}"
   project       = var.gcp_project_id
   region        = var.gcp_region
   network       = google_compute_network.worker.id
@@ -37,7 +37,7 @@ resource "google_compute_subnetwork" "worker" {
 # Access is restricted to the administrator's public IP address.
 
 resource "google_compute_firewall" "ssh" {
-  name      = "k3s-gcp-allow-ssh"
+  name      = "k3s-gcp-allow-ssh-${var.run_id}"
   project   = var.gcp_project_id
   network   = google_compute_network.worker.id
   direction = "INGRESS"
@@ -53,6 +53,24 @@ resource "google_compute_firewall" "ssh" {
   }
 }
 
+# Allow K3s API server to communicate with the GCP kubelet
+resource "google_compute_firewall" "kubelet" {
+  name      = "k3s-gcp-allow-kubelet-${var.run_id}"
+  project   = var.gcp_project_id
+  network   = google_compute_network.worker.id
+  direction = "INGRESS"
+
+  description = "Allow kubelet API access from KodeBox control plane"
+
+  source_ranges = ["${var.kodebox_public_ip}/32"]
+  target_tags   = ["gcp-worker"]
+
+  allow {
+    protocol = "tcp"
+    ports    = ["10250"]
+  }
+}
+
 
 # Allow inbound WireGuard traffic from all external cluster peers.
 # WireGuard uses UDP port 51820.
@@ -61,7 +79,7 @@ resource "google_compute_firewall" "ssh" {
 # KodeBox, AWS and Azure Terraform resources.
 
 resource "google_compute_firewall" "wireguard" {
-  name      = "k3s-gcp-allow-wireguard"
+  name      = "k3s-gcp-allow-wireguard-${var.run_id}"
   project   = var.gcp_project_id
   network   = google_compute_network.worker.id
   direction = "INGRESS"
@@ -91,7 +109,7 @@ resource "google_compute_firewall" "wireguard" {
 # This gives us a predictable public IP for SSH and WireGuard connectivity.
 
 resource "google_compute_address" "worker" {
-  name         = "k3s-gcp-worker-ip"
+  name         = "k3s-gcp-worker-ip-${var.run_id}"
   project      = var.gcp_project_id
   region       = var.gcp_region
   address_type = "EXTERNAL"
@@ -111,7 +129,7 @@ resource "google_compute_address" "worker" {
 # Its SSH public key is read from the existing local Google Compute Engine key.
 
 resource "google_compute_instance" "worker" {
-  name         = "gcp-worker"
+  name         = "gcp-worker-${var.run_id}"
   project      = var.gcp_project_id
   machine_type = var.gcp_machine_type
   zone         = var.gcp_zone

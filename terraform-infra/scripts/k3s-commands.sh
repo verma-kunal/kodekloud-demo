@@ -5,7 +5,8 @@ set -euo pipefail
 # Run this script from the Terraform root directory, or keep it in that directory.
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-cd "$SCRIPT_DIR"
+PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
+cd "$PROJECT_DIR"
 
 if ! command -v terraform >/dev/null 2>&1; then
   echo "Error: terraform is not installed or not on PATH." >&2
@@ -71,13 +72,14 @@ IMPORTANT:
 
 curl -sfL https://get.k3s.io | \\
   K3S_URL="${K3S_SERVER_URL}" \\
-  K3S_TOKEN="REPLACE_WITH_JOIN_TOKEN" \\
+  K3S_TOKEN="K1053b99f47a91e9299a0f55f7b09d128ac9e8a6aaa827f950c501dd42ff609ba80::server:17199ae424538bf973b5a1ebb8ff6c9e" \\
   INSTALL_K3S_VERSION="${K3S_VERSION}" \\
   sh -s - agent \\
     --node-name aws-worker \\
     --node-ip "${AWS_PRIVATE_IP}" \\
     --node-external-ip "${AWS_PUBLIC_IP}" \\
-    --node-label "cloud=aws"
+    --node-label "cloud=aws" \\
+    --node-label "app-placement=active"
 
 ------------------------------------------------------------
 2. AZURE WORKER
@@ -85,13 +87,14 @@ curl -sfL https://get.k3s.io | \\
 
 curl -sfL https://get.k3s.io | \\
   K3S_URL="${K3S_SERVER_URL}" \\
-  K3S_TOKEN="REPLACE_WITH_JOIN_TOKEN" \\
+  K3S_TOKEN="K1053b99f47a91e9299a0f55f7b09d128ac9e8a6aaa827f950c501dd42ff609ba80::server:17199ae424538bf973b5a1ebb8ff6c9e" \\
   INSTALL_K3S_VERSION="${K3S_VERSION}" \\
   sh -s - agent \\
     --node-name azure-worker \\
     --node-ip "${AZURE_PRIVATE_IP}" \\
     --node-external-ip "${AZURE_PUBLIC_IP}" \\
-    --node-label "cloud=azure"
+    --node-label "cloud=azure" \\
+    --node-label "app-placement=active"
 
 ------------------------------------------------------------
 3. GCP WORKER
@@ -99,13 +102,14 @@ curl -sfL https://get.k3s.io | \\
 
 curl -sfL https://get.k3s.io | \\
   K3S_URL="${K3S_SERVER_URL}" \\
-  K3S_TOKEN="REPLACE_WITH_JOIN_TOKEN" \\
+  K3S_TOKEN="K1053b99f47a91e9299a0f55f7b09d128ac9e8a6aaa827f950c501dd42ff609ba80::server:17199ae424538bf973b5a1ebb8ff6c9e" \\
   INSTALL_K3S_VERSION="${K3S_VERSION}" \\
   sh -s - agent \\
     --node-name gcp-worker \\
     --node-ip "${GCP_PRIVATE_IP}" \\
     --node-external-ip "${GCP_PUBLIC_IP}" \\
-    --node-label "cloud=gcp"
+    --node-label "cloud=gcp" \\
+    --node-label "app-placement=active"
 
 ============================================================
 END
