@@ -145,6 +145,64 @@ These control how long a pod tolerates the relevant node taints before eviction.
 
 Together, these settings let us control workload eligibility, encourage cross-cloud distribution, and support recovery when a worker fails.
 
+## Provisioning the Infrastructure
+
+The `terraform-infra/` directory contains the Terraform configuration and scripts to provision the worker infrastructure across AWS, Azure, and Google Cloud.
+
+### 1. Configure Cloud Credentials
+
+Copy the example credentials file and add your cloud provider credentials:
+
+```
+cd terraform-infra
+cp creds.sh.example creds.sh
+```
+
+Edit `creds.sh` and provide the required AWS, Azure, and GCP configuration values.
+
+**Important:** `creds.sh` contains sensitive credentials and is gitignored. Do not commit this file.
+
+### 2. Load the Credentials
+
+Source the credentials and azure login details into your current shell session:
+
+```
+source ./scripts/creds.sh
+source ./scripts/azure-login.sh
+```
+
+### 3. Authenticate with Google Cloud
+
+Terraform uses Google Cloud Application Default Credentials (ADC) to authenticate with GCP.
+
+Run:
+
+```
+gcloud auth application-default login
+```
+
+Complete the authentication flow in your browser to make sure you are signed into the correct account.
+
+### 4. Provision the Infrastructure
+
+Once the credentials are configured and authentication is complete, run:
+
+```
+./scripts/start.sh
+```
+
+This starts the Terraform provisioning workflow for the cloud infrastructure.
+
+### 5. Destroy the Infrastructure
+
+When you're finished with the demo, you can tear down the provisioned resources using:
+
+```
+./scripts/del.sh
+```
+
+**Note:** Review the Terraform plan and ensure you are targeting the intended resources before provisioning or destroying infrastructure.
+
 ## Running the Application
 
 ### Prerequisites
